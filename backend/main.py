@@ -40,7 +40,17 @@ async def upload_document(
     if not name.lower().endswith(ALLOWED_EXTENSIONS):
         raise HTTPException(status_code=400, detail="Only PDF and TXT files are allowed")
 
+    existing = (
+        user.db.table("documents").select("id").eq("file_name", name).limit(1).execute()
+    )
+    if existing.data:
+        raise HTTPException(
+            status_code=409,
+            detail=f"You already uploaded '{name}'. Delete it first to upload it again.",
+        )
+
     data = await file.read()
+
     if len(data) == 0:
         raise HTTPException(status_code=400, detail="The file is empty")
     if len(data) > MAX_FILE_BYTES:
