@@ -1,0 +1,45 @@
+import io
+import os
+
+from dotenv import load_dotenv
+from google import genai
+from google.genai import types
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from pypdf import PdfReader
+
+load_dotenv()
+
+gemini = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+EMBEDDING_MODEL = os.environ.get("EMBEDDING_MODEL", "gemini-embedding-2")
+
+splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
+
+
+def extract_pages(name: str, data: bytes) -> list[tuple[int, str]]:
+    """Return a list of (page_number, text). TXT files count as page 1."""
+    if name.lower().endswith(".pdf"):
+        reader = PdfReader(io.BytesIO(data))
+        return [
+            (number, page.extract_text() or "")
+            for number, page in enumerate(reader.pages, start=1)
+        ]
+    return [(1, data.decode("utf-8", errors="ignore"))]
+
+
+def make_chunks(pages: list[tuple[int, str]]) -> list[dict]:
+    """Split each page into chunks, keeping the page number."""
+    chunks = []
+    for number, text in pages:
+        for piece in splitter.split_text(text):
+            chunks.append({"page": number, "content": piece})
+    return chunks
+
+
+def embed_text(text: str) -> list[float]:
+    """Turn text into 768 numbers."""
+    result = gemini.models.embed_content(
+        model=EMBEDDING_MODEL,
+        contents=text,
+        config=types.EmbedContentConfig(output_dimensionality=768),
+    )
+    return result.embeddings[0].values
