@@ -14,3 +14,7 @@ dist/
 
 # Editor settings
 .vscode/
+
+# Local test files and sample documents
+backend/test_*.py
+backend/*.pdf
