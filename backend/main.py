@@ -1,6 +1,6 @@
 from fastapi import Depends, FastAPI, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from rag import embed_text, extract_pages, make_chunks
+from rag import answer_question, embed_text, extract_pages, make_chunks
 from pydantic import BaseModel
 
 from auth import CurrentUser, get_current_user
@@ -87,8 +87,12 @@ def chat(body: ChatRequest, user: CurrentUser = Depends(get_current_user)):
         {"query_embedding": embed_text(question), "match_count": 5},
     ).execute().data
 
+    answer = answer_question(question, matches)
+    refused = "could not find this in your notes" in answer.lower()
+
     return {
-        "sources": [
+        "answer": answer,
+        "sources": [] if refused else [
             {
                 "file_name": m["file_name"],
                 "page": m["page_number"],
@@ -96,5 +100,5 @@ def chat(body: ChatRequest, user: CurrentUser = Depends(get_current_user)):
                 "content": m["content"][:200],
             }
             for m in matches
-        ]
+        ],
     }
