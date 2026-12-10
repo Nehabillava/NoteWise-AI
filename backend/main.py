@@ -1,6 +1,7 @@
 from fastapi import Depends, FastAPI, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from rag import embed_text, extract_pages, make_chunks
+from pydantic import BaseModel
 
 from auth import CurrentUser, get_current_user
 
@@ -68,3 +69,32 @@ async def upload_document(
     user.db.table("document_chunks").insert(rows).execute()
 
     return {"id": document_id, "file_name": name, "chunks": len(rows)}
+
+class ChatRequest(BaseModel):
+    question: str
+
+
+@app.post("/chat")
+def chat(body: ChatRequest, user: CurrentUser = Depends(get_current_user)):
+    question = body.question.strip()
+    if not question:
+        raise HTTPException(status_code=400, detail="Question is empty")
+    if len(question) > 1000:
+        raise HTTPException(status_code=400, detail="Question is too long (1000 characters maximum)")
+
+    matches = user.db.rpc(
+        "match_chunks",
+        {"query_embedding": embed_text(question), "match_count": 5},
+    ).execute().data
+
+    return {
+        "sources": [
+            {
+                "file_name": m["file_name"],
+                "page": m["page_number"],
+                "similarity": round(m["similarity"], 2),
+                "content": m["content"][:200],
+            }
+            for m in matches
+        ]
+    }
