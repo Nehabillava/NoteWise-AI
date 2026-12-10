@@ -1,5 +1,7 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+from auth import CurrentUser, get_current_user
 
 # Create the backend app
 app = FastAPI(title="NoteWise AI")
@@ -17,3 +19,8 @@ app.add_middleware(
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/me")
+def me(user: CurrentUser = Depends(get_current_user)):
+    return {"id": user.id, "email": user.email}
