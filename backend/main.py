@@ -112,3 +112,22 @@ def chat(body: ChatRequest, user: CurrentUser = Depends(get_current_user)):
             for m in matches
         ],
     }
+@app.get("/documents")
+def list_documents(user: CurrentUser = Depends(get_current_user)):
+    result = (
+        user.db.table("documents")
+        .select("id, file_name, created_at")
+        .order("created_at", desc=True)
+        .execute()
+    )
+    return result.data
+
+
+@app.delete("/documents/{document_id}")
+def delete_document(
+    document_id: str, user: CurrentUser = Depends(get_current_user)
+):
+    result = user.db.table("documents").delete().eq("id", document_id).execute()
+    if not result.data:
+        raise HTTPException(status_code=404, detail="Document not found")
+    return {"deleted": document_id}
