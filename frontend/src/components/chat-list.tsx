@@ -1,3 +1,4 @@
+import { Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { api } from '@/lib/api'
@@ -16,12 +17,26 @@ export function ChatList({
   onNew: () => void
 }) {
   const [chats, setChats] = useState<ChatItem[]>([])
+  const [reload, setReload] = useState(0)
+  const [error, setError] = useState('')
 
   useEffect(() => {
     api<ChatItem[]>('/chats')
       .then(setChats)
       .catch(() => setChats([]))
-  }, [refreshKey])
+  }, [refreshKey, reload])
+
+  async function remove(chat: ChatItem) {
+    if (!window.confirm(`Delete the chat "${chat.title}"?`)) return
+    setError('')
+    try {
+      await api(`/chats/${chat.id}`, { method: 'DELETE' })
+      if (chat.id === activeId) onNew() // clear the screen if it was open
+      setReload((k) => k + 1)
+    } catch (e) {
+      setError((e as Error).message)
+    }
+  }
 
   return (
     <div className="flex w-full flex-col gap-2">
@@ -30,16 +45,31 @@ export function ChatList({
       </Button>
       {chats.length === 0 && <p className="text-sm">No chats yet.</p>}
       {chats.map((c) => (
-        <button
+        <div
           key={c.id}
-          onClick={() => onSelect(c.id)}
-          className={`truncate rounded-md border px-3 py-2 text-left text-sm ${
-            c.id === activeId ? 'bg-muted font-medium' : ''
+          className={`flex items-center gap-1 rounded-md border pl-3 ${
+            c.id === activeId ? 'bg-muted' : ''
           }`}
         >
-          {c.title}
-        </button>
+          <button
+            onClick={() => onSelect(c.id)}
+            className={`min-w-0 flex-1 truncate py-2 text-left text-sm ${
+              c.id === activeId ? 'font-medium' : ''
+            }`}
+          >
+            {c.title}
+          </button>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={`Delete chat ${c.title}`}
+            onClick={() => remove(c)}
+          >
+            <Trash2 />
+          </Button>
+        </div>
       ))}
+      {error && <p className="text-sm font-medium">{error}</p>}
     </div>
   )
 }
