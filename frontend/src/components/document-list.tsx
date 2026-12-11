@@ -20,7 +20,7 @@ export function DocumentList({ refreshKey }: { refreshKey: number }) {
   if (docs.length === 0) return <p className="text-sm">No documents yet.</p>
 
   return (
-    <ul className="flex w-full max-w-sm flex-col gap-2">
+    <ul className="flex w-full flex-col gap-2">
       {docs.map((doc) => (
         <li key={doc.id} className="rounded-md border px-3 py-2 text-sm">
           {doc.file_name}

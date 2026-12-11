@@ -24,7 +24,7 @@ export function UploadButton({ onUploaded }: { onUploaded: () => void }) {
   }
 
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="flex w-full flex-col gap-2">
       <input
         ref={inputRef}
         type="file"
@@ -35,7 +35,7 @@ export function UploadButton({ onUploaded }: { onUploaded: () => void }) {
           if (file) handleFile(file)
         }}
       />
-      <Button disabled={uploading} onClick={() => inputRef.current?.click()}>
+      <Button className="w-full" disabled={uploading} onClick={() => inputRef.current?.click()}>
         {uploading ? 'Uploading... this can take a minute' : 'Upload PDF or TXT'}
       </Button>
       {error && <p className="text-sm font-medium">{error}</p>}
