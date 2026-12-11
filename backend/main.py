@@ -1,6 +1,6 @@
 from fastapi import Depends, FastAPI, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from rag import answer_question, embed_text, extract_pages, make_chunks
+from rag import answer_question, embed_text, extract_pages, make_chunks, summarize_chunks
 from pydantic import BaseModel
 import uuid
 
@@ -184,3 +184,37 @@ def get_chat(chat_id: str, user: CurrentUser = Depends(get_current_user)):
         .execute()
     )
     return {"chat": chat_row.data[0], "messages": messages.data}
+
+@app.post("/documents/{document_id}/summary")
+def summarize_document(
+    document_id: str, user: CurrentUser = Depends(get_current_user)
+):
+    try:
+        uuid.UUID(document_id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid document id")
+
+    doc = (
+        user.db.table("documents").select("id, summary").eq("id", document_id).execute()
+    )
+    if not doc.data:
+        raise HTTPException(status_code=404, detail="Document not found")
+
+    # Already summarised? Return the saved one and save quota.
+    if doc.data[0]["summary"]:
+        return {"summary": doc.data[0]["summary"]}
+
+    chunks = (
+        user.db.table("document_chunks")
+        .select("content, page_number")
+        .eq("document_id", document_id)
+        .order("id")
+        .execute()
+        .data
+    )
+    summary = summarize_chunks(chunks)
+    if not summary:
+        raise HTTPException(status_code=502, detail="Could not generate a summary. Try again.")
+
+    user.db.table("documents").update({"summary": summary}).eq("id", document_id).execute()
+    return {"summary": summary}
