@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js'
 import { useEffect, useState } from 'react'
 import { AuthForm } from '@/components/auth-form'
+import { DocumentList } from '@/components/document-list'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Button } from '@/components/ui/button'
 import { supabase } from '@/lib/supabase'
@@ -9,7 +10,6 @@ function App() {
   const [session, setSession] = useState<Session | null>(null)
 
   useEffect(() => {
-    // Runs on page load, and again on every login or logout
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session)
     })
@@ -30,7 +30,7 @@ function App() {
         </div>
       </header>
       <main className="flex flex-1 flex-col items-center justify-center gap-4 px-6">
-        {session ? <p>Logged in as {session.user.email}</p> : <AuthForm />}
+        {session ? <DocumentList /> : <AuthForm />}
       </main>
     </div>
   )
