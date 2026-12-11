@@ -2,6 +2,7 @@ from fastapi import Depends, FastAPI, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from rag import answer_question, embed_text, extract_pages, make_chunks
 from pydantic import BaseModel
+import uuid
 
 from auth import CurrentUser, get_current_user
 
@@ -82,6 +83,7 @@ async def upload_document(
 
 class ChatRequest(BaseModel):
     question: str
+    chat_id: str | None = None
 
 
 @app.post("/chat")
@@ -92,6 +94,18 @@ def chat(body: ChatRequest, user: CurrentUser = Depends(get_current_user)):
     if len(question) > 1000:
         raise HTTPException(status_code=400, detail="Question is too long (1000 characters maximum)")
 
+    # If continuing a chat, check it exists and belongs to this user
+    chat_id = body.chat_id
+    if chat_id:
+        try:
+            uuid.UUID(chat_id)
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Invalid chat id")
+        found = user.db.table("chats").select("id").eq("id", chat_id).execute()
+        if not found.data:
+            raise HTTPException(status_code=404, detail="Chat not found")
+
+    # Retrieve, then answer
     matches = user.db.rpc(
         "match_chunks",
         {"query_embedding": embed_text(question), "match_count": 5},
@@ -99,19 +113,27 @@ def chat(body: ChatRequest, user: CurrentUser = Depends(get_current_user)):
 
     answer = answer_question(question, matches)
     refused = "could not find this in your notes" in answer.lower()
+    sources = [] if refused else [
+        {
+            "file_name": m["file_name"],
+            "page": m["page_number"],
+            "similarity": round(m["similarity"], 2),
+            "content": m["content"][:200],
+        }
+        for m in matches
+    ]
 
-    return {
-        "answer": answer,
-        "sources": [] if refused else [
-            {
-                "file_name": m["file_name"],
-                "page": m["page_number"],
-                "similarity": round(m["similarity"], 2),
-                "content": m["content"][:200],
-            }
-            for m in matches
-        ],
-    }
+    # Save: create the chat on the first question, then both messages
+    if not chat_id:
+        created = user.db.table("chats").insert({"title": question[:60]}).execute()
+        chat_id = created.data[0]["id"]
+
+    user.db.table("messages").insert([
+        {"chat_id": chat_id, "role": "user", "content": question},
+        {"chat_id": chat_id, "role": "assistant", "content": answer, "sources": sources},
+    ]).execute()
+
+    return {"chat_id": chat_id, "answer": answer, "sources": sources}
 @app.get("/documents")
 def list_documents(user: CurrentUser = Depends(get_current_user)):
     result = (
