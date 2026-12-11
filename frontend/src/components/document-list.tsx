@@ -3,7 +3,7 @@ import { api } from '@/lib/api'
 
 type Doc = { id: string; file_name: string; created_at: string }
 
-export function DocumentList() {
+export function DocumentList({ refreshKey }: { refreshKey: number }) {
   const [docs, setDocs] = useState<Doc[]>([])
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
@@ -13,7 +13,7 @@ export function DocumentList() {
       .then(setDocs)
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false))
-  }, [])
+  }, [refreshKey])
 
   if (loading) return <p className="text-sm">Loading documents...</p>
   if (error) return <p className="text-sm font-medium">{error}</p>

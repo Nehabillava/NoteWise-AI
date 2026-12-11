@@ -4,10 +4,12 @@ import { AuthForm } from '@/components/auth-form'
 import { DocumentList } from '@/components/document-list'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Button } from '@/components/ui/button'
+import { UploadButton } from '@/components/upload-button'
 import { supabase } from '@/lib/supabase'
 
 function App() {
   const [session, setSession] = useState<Session | null>(null)
+  const [refreshKey, setRefreshKey] = useState(0)
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -30,7 +32,14 @@ function App() {
         </div>
       </header>
       <main className="flex flex-1 flex-col items-center justify-center gap-4 px-6">
-        {session ? <DocumentList /> : <AuthForm />}
+        {session ? (
+          <>
+            <UploadButton onUploaded={() => setRefreshKey((k) => k + 1)} />
+            <DocumentList refreshKey={refreshKey} />
+          </>
+        ) : (
+          <AuthForm />
+        )}
       </main>
     </div>
   )
