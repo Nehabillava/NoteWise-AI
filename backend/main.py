@@ -218,3 +218,15 @@ def summarize_document(
 
     user.db.table("documents").update({"summary": summary}).eq("id", document_id).execute()
     return {"summary": summary}
+
+@app.delete("/chats/{chat_id}")
+def delete_chat(chat_id: str, user: CurrentUser = Depends(get_current_user)):
+    try:
+        uuid.UUID(chat_id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid chat id")
+
+    result = user.db.table("chats").delete().eq("id", chat_id).execute()
+    if not result.data:
+        raise HTTPException(status_code=404, detail="Chat not found")
+    return {"deleted": chat_id}
