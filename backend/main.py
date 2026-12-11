@@ -153,3 +153,34 @@ def delete_document(
     if not result.data:
         raise HTTPException(status_code=404, detail="Document not found")
     return {"deleted": document_id}
+@app.get("/chats")
+def list_chats(user: CurrentUser = Depends(get_current_user)):
+    result = (
+        user.db.table("chats")
+        .select("id, title, created_at")
+        .order("created_at", desc=True)
+        .execute()
+    )
+    return result.data
+
+
+@app.get("/chats/{chat_id}")
+def get_chat(chat_id: str, user: CurrentUser = Depends(get_current_user)):
+    try:
+        uuid.UUID(chat_id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid chat id")
+
+    chat_row = user.db.table("chats").select("id, title").eq("id", chat_id).execute()
+    if not chat_row.data:
+        raise HTTPException(status_code=404, detail="Chat not found")
+
+    messages = (
+        user.db.table("messages")
+        .select("id, role, content, sources, created_at")
+        .eq("chat_id", chat_id)
+        .order("created_at")
+        .order("id")
+        .execute()
+    )
+    return {"chat": chat_row.data[0], "messages": messages.data}
