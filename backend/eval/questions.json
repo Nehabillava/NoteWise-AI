@@ -1,0 +1,17 @@
+[
+  { "question": "Which is the first process from the OS that gets executed?", "pages": [3] },
+  { "question": "What is a system call?", "pages": [4] },
+  { "question": "What happens when the CPU is interrupted?", "pages": [4] },
+  { "question": "Where are the computer programs stored to be executed?", "pages": [4] },
+  { "question": "What are the types of electronic disk?", "pages": [5] },
+  { "question": "What are the components of a computer system?", "pages": [1] },
+  { "question": "What is responsible for distributing the resources among programs?", "pages": [2] },
+  { "question": "What are the different system views of an OS?", "pages": [2, 3] },
+  { "question": "What is main memory?", "pages": [4] },
+  { "question": "What are the uses of an OS?", "pages": [1] },
+
+  { "question": "What is process synchronisation?", "pages": [] },
+  { "question": "Explain threads.", "pages": [] },
+  { "question": "What is multithreading?", "pages": [] },
+  { "question": "What is virtualization?", "pages": [] }
+]
