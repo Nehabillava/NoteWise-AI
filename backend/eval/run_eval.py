@@ -19,7 +19,7 @@ db.auth.sign_in_with_password(
     {"email": os.environ["TEST_EMAIL"], "password": os.environ["TEST_PASSWORD"]}
 )
 
-questions = json.load(open(os.path.join(os.path.dirname(__file__), "questions.json")))
+questions = json.load(open(os.path.join(os.path.dirname(__file__), "questions2.json")))
 
 hits, answerable, refused, unanswerable = 0, 0, 0, 0
 

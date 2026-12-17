@@ -1,0 +1,20 @@
+[
+  {"question": "What is an Operating System? Explain the goals and functions of an Operating System.", "pages": [1, 2]},
+  {"question": "Explain the components of a computer system with a neat diagram.", "pages": [1, 2]},
+  {"question": "Explain the different views of an Operating System - User View and System View.", "pages": [2]},
+  {"question": "Explain Computer System Organization and the operation of a computer system.", "pages": [3]},
+  {"question": "What is a Bootstrap Program? Explain its functions during system startup.", "pages": [3]},
+  {"question": "What is an Interrupt? Explain interrupt handling with a neat diagram.", "pages": [3, 4, 5]},
+  {"question": "Explain the Storage Structure of a computer system. Differentiate between volatile and non-volatile storage.", "pages": [4, 5]},
+  {"question": "Explain I/O Structure and the role of device controllers and device drivers.", "pages": [3, 6]},
+  {"question": "Explain the different types of Computer System Architectures - Single-Processor and Multiprocessor Systems.", "pages": [7, 8]},
+  {"question": "Explain the advantages of Multiprocessor Systems. Discuss Asymmetric and Symmetric Multiprocessing.", "pages": [7, 8]},
+  {"question": "What are Clustered Systems? Explain Asymmetric and Symmetric Clustering.", "pages": [8, 9]},
+  {"question": "Explain Multiprogramming and Time-Sharing Systems. Differentiate between them.", "pages": [9, 10]},
+  {"question": "Explain Distributed Systems and Network Operating Systems.", "pages": [10]},
+  {"question": "Explain Operating-System Operations, including Dual-Mode Operation and Timer.", "pages": [11, 12]},
+  {"question": "How does the Banker's algorithm avoid deadlock?", "pages": []},
+  {"question": "Explain the TCP three-way handshake.", "pages": []},
+  {"question": "What is the syntax of a for loop in Python?", "pages": []},
+  {"question": "Explain B-tree indexing in a database.", "pages": []}
+]
