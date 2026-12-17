@@ -65,6 +65,15 @@ async def upload_document(
             detail="No readable text found. Scanned PDFs are not supported.",
         )
 
+        # Embed first: if Gemini fails here, nothing has been saved yet
+    try:
+        embeddings = [embed_text(c["content"]) for c in chunks]
+    except Exception:
+        raise HTTPException(
+            status_code=502,
+            detail="Could not process the file right now. Please try again.",
+        )
+
     doc = user.db.table("documents").insert({"file_name": name}).execute()
     document_id = doc.data[0]["id"]
 
@@ -73,11 +82,16 @@ async def upload_document(
             "document_id": document_id,
             "content": c["content"],
             "page_number": c["page"],
-            "embedding": embed_text(c["content"]),
+            "embedding": emb,
         }
-        for c in chunks
+        for c, emb in zip(chunks, embeddings)
     ]
-    user.db.table("document_chunks").insert(rows).execute()
+    try:
+        user.db.table("document_chunks").insert(rows).execute()
+    except Exception:
+        # Don't leave a document with no chunks behind
+        user.db.table("documents").delete().eq("id", document_id).execute()
+        raise HTTPException(status_code=500, detail="Could not save the file. Please try again.")
 
     return {"id": document_id, "file_name": name, "chunks": len(rows)}
 
