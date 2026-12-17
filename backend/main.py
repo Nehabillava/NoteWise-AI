@@ -127,6 +127,8 @@ def chat(body: ChatRequest, user: CurrentUser = Depends(get_current_user)):
 
     answer = answer_question(question, matches)
     refused = "could not find this in your notes" in answer.lower()
+    best = max((m["similarity"] for m in matches), default=0)
+    relevant = [m for m in matches if m["similarity"] >= best - 0.08]
     sources = [] if refused else [
         {
             "file_name": m["file_name"],
@@ -134,7 +136,7 @@ def chat(body: ChatRequest, user: CurrentUser = Depends(get_current_user)):
             "similarity": round(m["similarity"], 2),
             "content": m["content"][:200],
         }
-        for m in matches
+        for m in relevant
     ]
 
     # Save: create the chat on the first question, then both messages
